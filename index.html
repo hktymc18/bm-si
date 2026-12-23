@@ -409,8 +409,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--fire);outline-of
     var io2=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){links.forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+en.target.id)})}})},{rootMargin:'-45% 0px -50% 0px'});
     links.forEach(function(a){var t=document.querySelector(a.getAttribute('href'));if(t)io2.observe(t)});
   }
-  /* お問い合わせ：FormSubmit 経由で komugi@nomansworld.com へメール送信 */
-  var FORM_ENDPOINT='https://formsubmit.co/ajax/komugi@nomansworld.com';
+  /* お問い合わせ：FormSubmit 経由でメール送信（送信先アドレスはFormSubmitの伏せ字IDで指定） */
+  var FORM_ENDPOINT='https://formsubmit.co/ajax/7f76f77e15155d18f602f41493109fd3';
   var cf=document.getElementById('cf'),sending=false;
   cf.addEventListener('submit',function(ev){
     ev.preventDefault();
