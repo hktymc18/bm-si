@@ -345,6 +345,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--fire);outline-of
     <h2 class="rv">お問い合わせ</h2><span class="h2rule rv"></span>
     <p class="intro rv">お問い合わせは、以下のフォームよりお送りください。内容を確認のうえ、担当者よりご連絡いたします。</p>
     <form id="cf" class="rv" novalidate>
+      <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
       <div class="row2">
         <label for="c-co">会社名<input id="c-co" name="company" type="text" autocomplete="organization"></label>
         <label for="c-name"><span>お名前<span class="req">必須</span></span><input id="c-name" name="name" type="text" autocomplete="name" required></label>
@@ -408,13 +409,27 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--fire);outline-of
     var io2=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){links.forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+en.target.id)})}})},{rootMargin:'-45% 0px -50% 0px'});
     links.forEach(function(a){var t=document.querySelector(a.getAttribute('href'));if(t)io2.observe(t)});
   }
-  /* お問い合わせ：送信先（Formspree等）未設定の間は「準備中」と表示 */
-  document.getElementById('cf').addEventListener('submit',function(ev){
+  /* お問い合わせ：FormSubmit 経由で komugi@nomansworld.com へメール送信 */
+  var FORM_ENDPOINT='https://formsubmit.co/ajax/komugi@nomansworld.com';
+  var cf=document.getElementById('cf'),sending=false;
+  cf.addEventListener('submit',function(ev){
     ev.preventDefault();
-    var nm=document.getElementById('c-name'),m=document.getElementById('c-mail'),msg=document.getElementById('c-msg'),note=document.getElementById('c-note');
+    if(sending)return;
+    var nm=document.getElementById('c-name'),m=document.getElementById('c-mail'),msg=document.getElementById('c-msg'),note=document.getElementById('c-note'),btn=cf.querySelector('button[type=submit]');
     var bad=!nm.value.trim()?nm:!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m.value)?m:!msg.value.trim()?msg:null;
     if(bad){note.className='formnote';note.textContent='お名前、メールアドレス、お問い合わせ内容をご記入ください。';bad.focus();return}
-    note.className='sent';note.textContent='申し訳ありません。お問い合わせフォームは現在準備中のため、送信できません。';
+    if(cf.elements._honey.value)return;
+    var data={
+      '会社名':cf.elements.company.value,'お名前':nm.value,'email':m.value,'電話番号':cf.elements.tel.value,
+      'お問い合わせの種類':cf.elements.topic.value,'お問い合わせ内容':msg.value,
+      '_subject':'【BMサイト】お問い合わせ：'+nm.value+' 様','_template':'table','_captcha':'false'
+    };
+    sending=true;btn.disabled=true;note.className='formnote';note.textContent='送信しています…';
+    fetch(FORM_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(data)})
+      .then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok||String(j.success)==='false')throw new Error(j.message||r.status);})})
+      .then(function(){cf.reset();note.className='sent';note.textContent='お問い合わせを受け付けました。内容を確認のうえ、担当者よりご連絡いたします。'})
+      .catch(function(){note.className='sent';note.textContent='送信できませんでした。時間をおいて、もう一度お試しください。'})
+      .then(function(){sending=false;btn.disabled=false});
   });
 })();
 </script>
